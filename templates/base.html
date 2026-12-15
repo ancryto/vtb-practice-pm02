@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ВТБ. Банковские продукты{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ url_for('web.index') }}">
+      <span class="brand-mark">ВТБ</span>
+      <span class="brand-text">Банковские продукты</span>
+    </a>
+    <nav class="nav">
+      <a href="{{ url_for('web.index') }}">Каталог</a>
+      {% if current_manager() %}
+        <a href="{{ url_for('web.admin') }}">Панель менеджера</a>
+        <a href="{{ url_for('web.logout') }}">Выход</a>
+      {% else %}
+        <a href="{{ url_for('web.login') }}">Вход для менеджера</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="wrap main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Учебный проект по ПМ.02 «Осуществление интеграции программных модулей».
+       Не является публичной офертой.</p>
+    <p class="muted">Студент: Исабаев Э. А., группа 9-ФТ401, НГУЭУ, 2026</p>
+  </div>
+</footer>
+</body>
+</html>

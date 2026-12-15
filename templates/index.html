@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Каталог банковских продуктов — ВТБ{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Банковские продукты</h1>
+  <p class="lead">Выберите продукт и оставьте заявку — менеджер свяжется с вами
+     в течение рабочего дня.</p>
+</section>
+
+<section class="category">
+  <h2>Доступные продукты</h2>
+  <div class="cards">
+    {% for product in products %}
+    <article class="card">
+      <span class="tag">{{ categories[product.category] }}</span>
+      <h3>{{ product.title }}</h3>
+      <p class="rate">Ставка от <strong>{{ "%.2f"|format(product.rate) }} %</strong></p>
+      <p class="desc">{{ product.description }}</p>
+      <ul class="specs">
+        <li>Сумма от {{ product.min_amount | money }} ₽</li>
+        <li>Срок до {{ product.terms }} мес.</li>
+      </ul>
+      <a class="btn" href="{{ url_for('web.product_card', product_id=product.id) }}">
+        Оставить заявку
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

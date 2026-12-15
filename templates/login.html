@@ -1,0 +1,18 @@
+﻿{% extends "base.html" %}
+{% block title %}Вход для менеджера — ВТБ{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Вход для менеджера</h1>
+  {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('web.login') }}">
+    <label>Логин
+      <input type="text" name="login" required autofocus>
+    </label>
+    <label>Пароль
+      <input type="password" name="password" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Войти</button>
+  </form>
+  <p class="muted small">Демонстрационная учётная запись: manager / manager123</p>
+</section>
+{% endblock %}

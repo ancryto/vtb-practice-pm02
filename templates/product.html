@@ -1,0 +1,57 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ product.title }} — ВТБ{% endblock %}
+{% block content %}
+<nav class="breadcrumbs">
+  <a href="{{ url_for('web.index') }}">Каталог</a> / {{ product.title }}
+</nav>
+
+<div class="two-col">
+  <section>
+    <h1>{{ product.title }}</h1>
+    <p class="rate">Ставка от <strong>{{ "%.2f"|format(product.rate) }} %</strong></p>
+    <p>{{ product.description }}</p>
+    <ul class="specs">
+      <li>Минимальная сумма: {{ product.min_amount | money }} ₽</li>
+      <li>Максимальный срок: {{ product.terms }} мес.</li>
+      <li>Решение по заявке: до 2 рабочих дней</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Заявка на продукт</h2>
+    {% if errors %}
+      {% for error in errors %}
+        <div class="flash flash-error">{{ error }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post" action="{{ url_for('web.apply', product_id=product.id) }}" novalidate>
+      <label>Фамилия и имя
+        <input type="text" name="client_name" value="{{ form.client_name if form else '' }}"
+               maxlength="100" placeholder="Иванов Иван" required>
+      </label>
+      <label>Телефон
+        <input type="tel" name="phone" value="{{ form.phone if form else '' }}"
+               placeholder="+79991234567" required>
+      </label>
+      <label>E-mail
+        <input type="email" name="email" value="{{ form.email if form else '' }}"
+               placeholder="client@mail.ru" required>
+      </label>
+      <label>Сумма, ₽
+        <input type="number" name="amount" value="{{ form.amount if form else '' }}"
+               min="{{ product.min_amount }}" step="1000" required>
+      </label>
+      <label>Срок, мес.
+        <input type="number" name="term" value="{{ form.term if form else product.terms }}"
+               min="1" max="{{ product.terms }}" required>
+      </label>
+      <label>Комментарий
+        <textarea name="comment" rows="3" maxlength="500">{{ form.comment if form else '' }}</textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">Отправить заявку</button>
+      <p class="muted small">Отправляя форму, вы соглашаетесь на обработку
+         персональных данных.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

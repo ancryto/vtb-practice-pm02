@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block title %}Заявка отправлена — ВТБ{% endblock %}
+{% block content %}
+<section class="panel center">
+  <h1>Заявка № {{ application.id }} принята</h1>
+  <p class="lead">Менеджер свяжется с вами по указанному телефону.</p>
+  <dl class="details">
+    <dt>Продукт</dt><dd>{{ application.product_title }}</dd>
+    <dt>Сумма</dt><dd>{{ application.amount | money }} ₽</dd>
+    <dt>Срок</dt><dd>{{ application.term }} мес.</dd>
+    <dt>Статус</dt><dd><span class="badge badge-new">Новая</span></dd>
+  </dl>
+  <a class="btn" href="{{ url_for('web.index') }}">Вернуться в каталог</a>
+</section>
+{% endblock %}

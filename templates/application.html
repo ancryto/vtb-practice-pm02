@@ -1,0 +1,49 @@
+﻿{% extends "base.html" %}
+{% block title %}Заявка № {{ application.id }} — ВТБ{% endblock %}
+{% block content %}
+<nav class="breadcrumbs">
+  <a href="{{ url_for('web.admin') }}">Панель менеджера</a> / Заявка № {{ application.id }}
+</nav>
+
+<div class="two-col">
+  <section class="panel">
+    <h1>Заявка № {{ application.id }}</h1>
+    <dl class="details">
+      <dt>Клиент</dt><dd>{{ application.client_name }}</dd>
+      <dt>Телефон</dt><dd>{{ application.phone }}</dd>
+      <dt>E-mail</dt><dd>{{ application.email }}</dd>
+      <dt>Продукт</dt><dd>{{ application.product_title }}</dd>
+      <dt>Сумма</dt><dd>{{ application.amount | money }} ₽</dd>
+      <dt>Срок</dt><dd>{{ application.term }} мес.</dd>
+      <dt>Комментарий</dt><dd>{{ application.comment or "—" }}</dd>
+      <dt>Создана</dt><dd>{{ application.created_at }}</dd>
+      <dt>Обновлена</dt><dd>{{ application.updated_at }}</dd>
+      <dt>Менеджер</dt><dd>{{ application.manager_name or "не назначен" }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Статус</h2>
+    <p>Текущий статус:
+      <span class="badge badge-{{ application.status }}">
+        {{ status_titles[application.status] }}
+      </span>
+    </p>
+    {% if transitions %}
+    <form method="post"
+          action="{{ url_for('web.change_status', application_id=application.id) }}">
+      <label>Новый статус
+        <select name="status" required>
+          {% for key in transitions %}
+            <option value="{{ key }}">{{ status_titles[key] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Изменить статус</button>
+    </form>
+    {% else %}
+      <p class="muted">Для этого статуса переходы недоступны.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

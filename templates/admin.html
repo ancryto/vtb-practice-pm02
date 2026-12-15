@@ -1,0 +1,47 @@
+﻿{% extends "base.html" %}
+{% block title %}Панель менеджера — ВТБ{% endblock %}
+{% block content %}
+<h1>Панель менеджера</h1>
+<p class="muted">Вы вошли как {{ current_manager().full_name }} (роль: {{ current_manager().role }}).</p>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.total }}</span><span>Всего</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.new }}</span><span>Новые</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.in_work }}</span><span>В работе</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.approved }}</span><span>Одобрены</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.rejected }}</span><span>Отклонены</span></div>
+</div>
+
+<div class="filters">
+  <a class="chip {{ 'chip-active' if not active_status }}" href="{{ url_for('web.admin') }}">Все</a>
+  {% for key, title in status_titles.items() %}
+    <a class="chip {{ 'chip-active' if active_status == key }}"
+       href="{{ url_for('web.admin', status=key) }}">{{ title }}</a>
+  {% endfor %}
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>№</th><th>Клиент</th><th>Продукт</th><th>Сумма, ₽</th>
+      <th>Срок</th><th>Статус</th><th>Дата</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.client_name }}<br><span class="muted small">{{ a.phone }}</span></td>
+      <td>{{ a.product_title }}</td>
+      <td>{{ a.amount | money }}</td>
+      <td>{{ a.term }}</td>
+      <td><span class="badge badge-{{ a.status }}">{{ status_titles[a.status] }}</span></td>
+      <td class="small">{{ a.created_at }}</td>
+      <td><a href="{{ url_for('web.application_detail', application_id=a.id) }}">Открыть</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">Заявок нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
