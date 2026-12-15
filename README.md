@@ -42,23 +42,21 @@
 ## Структура репозитория
 
 ```
-practice/
-├── site/
-│   ├── app.py              # фабрика приложения
-│   ├── config.py           # конфигурация (боевая и тестовая)
-│   ├── db.py               # подключение к SQLite, схема, инициализация
-│   ├── errors.py           # прикладные исключения и обработчики ошибок
-│   ├── validators.py       # валидация входных данных
-│   ├── services.py         # бизнес-логика
-│   ├── auth.py             # аутентификация и роли
-│   ├── routes_web.py       # HTML-маршруты
-│   ├── routes_api.py       # REST API
-│   ├── wsgi.py             # точка входа
-│   ├── seed_demo.py        # демонстрационные данные
-│   ├── static/style.css    # оформление
-│   ├── templates/          # шаблоны Jinja2
-│   └── tests/              # тесты (68 тестов)
-├── tools/                  # вспомогательные скрипты для иллюстраций
+vtb-practice-pm02/
+├── app.py              # фабрика приложения
+├── config.py           # конфигурация (боевая и тестовая)
+├── db.py               # подключение к SQLite, схема, инициализация
+├── errors.py           # прикладные исключения и обработчики ошибок
+├── validators.py       # валидация входных данных
+├── services.py         # бизнес-логика
+├── auth.py             # аутентификация и роли
+├── routes_web.py       # HTML-маршруты
+├── routes_api.py       # REST API
+├── wsgi.py             # точка входа
+├── seed_demo.py        # демонстрационные данные
+├── static/style.css    # оформление
+├── templates/          # шаблоны Jinja2
+├── tests/              # тесты (68 тестов)
 └── README.md
 ```
 
@@ -66,8 +64,8 @@ practice/
 
 ```bash
 # 1. Клонировать репозиторий
-git clone <адрес репозитория>
-cd practice/site
+git clone https://github.com/ancryto/vtb-practice-pm02.git
+cd vtb-practice-pm02
 
 # 2. Создать виртуальное окружение (рекомендуется)
 python -m venv .venv
@@ -93,7 +91,7 @@ python wsgi.py
 | Переменная | Назначение | По умолчанию |
 |---|---|---|
 | `APP_SECRET_KEY` | ключ подписи сессии | значение для разработки |
-| `APP_DATABASE` | путь к файлу БД | `site/instance/app.db` |
+| `APP_DATABASE` | путь к файлу БД | `instance/app.db` |
 | `PORT` | порт приложения | `5000` |
 
 ## Демонстрационные данные
@@ -125,8 +123,8 @@ python -m pytest tests -v
 
 | Файл | Что проверяет | Тестов |
 |---|---|---|
-| `tests/test_validators.py` | валидация ФИО, телефона, e-mail, суммы, срока, статуса | 35 |
-| `tests/test_routes.py` | HTTP-маршруты, форма, авторизация, статусы, API | 23 |
+| `tests/test_validators.py` | валидация ФИО, телефона, e-mail, суммы, срока, статуса | 32 |
+| `tests/test_routes.py` | HTTP-маршруты, форма, авторизация, статусы, API | 26 |
 | `tests/test_services.py` | бизнес-логика, переходы статусов, аудит | 10 |
 
 ## API
