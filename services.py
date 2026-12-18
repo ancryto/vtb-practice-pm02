@@ -119,8 +119,8 @@ def create_application(product_id, payload):
     )
 
 
-def list_applications(status=None, product_id=None):
-    """Возвращает заявки с фильтрацией по статусу и продукту."""
+def list_applications(status=None, product_id=None, query=None, date_from=None, date_to=None):
+    """Возвращает заявки с фильтрацией по статусу, продукту, поиску и датам."""
     sql = (
         "SELECT a.*, p.title AS product_title, m.full_name AS manager_name "
         "FROM application a "
@@ -134,6 +134,19 @@ def list_applications(status=None, product_id=None):
     if product_id:
         sql += " AND a.product_id = ?"
         params.append(product_id)
+    if query:
+        pattern = "%" + query + "%"
+        sql += (
+            " AND (a.client_name LIKE ? OR a.phone LIKE ? "
+            "OR a.email LIKE ? OR a.comment LIKE ?)"
+        )
+        params.extend([pattern, pattern, pattern, pattern])
+    if date_from:
+        sql += " AND a.created_at >= ?"
+        params.append(date_from)
+    if date_to:
+        sql += " AND a.created_at <= ?"
+        params.append(date_to + " 23:59:59")
     sql += " ORDER BY a.created_at DESC, a.id DESC"
     return db.query(sql, tuple(params))
 

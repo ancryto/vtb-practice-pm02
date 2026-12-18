@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% block title %}Панель менеджера — ВТБ{% endblock %}
 {% block content %}
 <h1>Панель менеджера</h1>
@@ -19,6 +19,32 @@
        href="{{ url_for('web.admin', status=key) }}">{{ title }}</a>
   {% endfor %}
 </div>
+
+<form class="filters-form" method="get" action="{{ url_for('web.admin') }}">
+  {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+  <label class="filter-field">Поиск
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="ФИО, телефон, e-mail">
+  </label>
+  <label class="filter-field">Продукт
+    <select name="product">
+      <option value="">Все продукты</option>
+      {% for p in products %}
+        <option value="{{ p.id }}" {{ 'selected' if filters.product_id == p.id }}>{{ p.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="filter-field">С даты
+    <input type="date" name="date_from" value="{{ filters.date_from }}">
+  </label>
+  <label class="filter-field">По дату
+    <input type="date" name="date_to" value="{{ filters.date_to }}">
+  </label>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Применить</button>
+    <a class="btn" href="{{ url_for('web.admin') }}">Сбросить</a>
+    <a class="btn" href="{{ url_for('web.export_csv', status=active_status, product=filters.product_id or '', q=filters.q, date_from=filters.date_from, date_to=filters.date_to) }}">Выгрузить CSV</a>
+  </div>
+</form>
 
 <table class="table">
   <thead>

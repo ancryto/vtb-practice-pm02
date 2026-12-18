@@ -1,4 +1,5 @@
 """Модуль валидации входных данных форм и API."""
+from datetime import datetime
 import re
 
 from errors import ValidationError
@@ -153,4 +154,16 @@ def validate_password(raw):
         raise ValidationError("Пароль короче 6 символов", payload={"field": "password"})
     if len(value) > 128:
         raise ValidationError("Пароль длиннее 128 символов", payload={"field": "password"})
+    return value
+
+
+def validate_date(raw, field="date"):
+    """Проверяет дату в формате ГГГГ-ММ-ДД; пустое значение допустимо."""
+    value = _clean(raw)
+    if not value:
+        return ""
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        raise ValidationError("Дата должна быть в формате ГГГГ-ММ-ДД", payload={"field": field})
     return value

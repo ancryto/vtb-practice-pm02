@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --vtb-blue: #0a2896;
   --vtb-blue-light: #1c4bd6;
   --bg: #f4f6fb;
@@ -123,6 +123,15 @@ input:user-invalid, textarea:user-invalid, select:user-invalid {
   background: #fff; text-decoration: none; color: var(--text); font-size: 14px;
 }
 .chip-active { background: var(--vtb-blue); color: #fff; border-color: var(--vtb-blue); }
+
+.filters-form {
+  display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end; margin: 0 0 18px; padding: 16px; background: #fff;
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.filter-field { margin: 0; font-size: 13px; font-weight: 600; }
+.filter-field input, .filter-field select { margin-top: 5px; }
+.filter-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .table {
   width: 100%; border-collapse: collapse; background: #fff;

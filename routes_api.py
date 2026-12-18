@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request, session
 
 import services
 from errors import AuthError
-from validators import STATUS_TITLES, validate_status
+from validators import STATUS_TITLES, validate_date, validate_status
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -45,12 +45,27 @@ def create_application():
 
 @bp.route("/applications")
 def applications():
-    """Возвращает список заявок (только для авторизованных)."""
+    """Возвращает список заявок с фильтрами (только для авторизованных)."""
     _require_api_auth()
     status = request.args.get("status") or None
     if status:
         status = validate_status(status)
-    rows = services.list_applications(status=status)
+    product_id = request.args.get("product") or None
+    if product_id:
+        try:
+            product_id = int(product_id)
+        except (TypeError, ValueError):
+            product_id = None
+    query = (request.args.get("q") or "").strip() or None
+    date_from = validate_date(request.args.get("date_from"), "date_from") or None
+    date_to = validate_date(request.args.get("date_to"), "date_to") or None
+    rows = services.list_applications(
+        status=status,
+        product_id=product_id,
+        query=query,
+        date_from=date_from,
+        date_to=date_to,
+    )
     return jsonify(
         {
             "items": [dict(row) for row in rows],

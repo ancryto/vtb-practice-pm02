@@ -1,6 +1,10 @@
-﻿"""Веб-маршруты: публичная часть и панель менеджера."""
+"""Веб-маршруты: публичная часть и панель менеджера."""
+import csv
+import io
+
 from flask import (
     Blueprint,
+    Response,
     flash,
     redirect,
     render_template,
@@ -12,7 +16,12 @@ from flask import (
 import auth
 import services
 from errors import AppError
-from validators import STATUS_TITLES, validate_login, validate_password
+from validators import (
+    STATUS_TITLES,
+    validate_date,
+    validate_login,
+    validate_password,
+)
 
 bp = Blueprint("web", __name__)
 
@@ -87,17 +96,88 @@ def logout():
 @bp.route("/admin")
 @auth.login_required
 def admin():
-    """Список заявок в панели менеджера."""
+    """Список заявок в панели менеджера с фильтрами и поиском."""
     status = request.args.get("status") or None
     if status is not None and status not in STATUS_TITLES:
         status = None
-    applications = services.list_applications(status=status)
+    product_id = request.args.get("product") or None
+    if product_id is not None:
+        try:
+            product_id = int(product_id)
+        except (TypeError, ValueError):
+            product_id = None
+    query = (request.args.get("q") or "").strip() or None
+    date_from = validate_date(request.args.get("date_from"), "date_from")
+    date_to = validate_date(request.args.get("date_to"), "date_to")
+    applications = services.list_applications(
+        status=status,
+        product_id=product_id,
+        query=query,
+        date_from=date_from or None,
+        date_to=date_to or None,
+    )
     return render_template(
         "admin.html",
         applications=applications,
         stats=services.application_stats(),
         status_titles=STATUS_TITLES,
         active_status=status,
+        products=services.list_products(),
+        filters={
+            "status": status,
+            "product_id": product_id,
+            "q": query or "",
+            "date_from": date_from,
+            "date_to": date_to,
+        },
+    )
+
+
+@bp.route("/admin/export.csv")
+@auth.login_required
+def export_csv():
+    """Выгружает отфильтрованный реестр заявок в CSV (UTF-8, ';')."""
+    status = request.args.get("status") or None
+    if status is not None and status not in STATUS_TITLES:
+        status = None
+    product_id = request.args.get("product") or None
+    try:
+        product_id = int(product_id) if product_id else None
+    except (TypeError, ValueError):
+        product_id = None
+    query = (request.args.get("q") or "").strip() or None
+    date_from = validate_date(request.args.get("date_from"), "date_from")
+    date_to = validate_date(request.args.get("date_to"), "date_to")
+    rows = services.list_applications(
+        status=status,
+        product_id=product_id,
+        query=query,
+        date_from=date_from or None,
+        date_to=date_to or None,
+    )
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow([
+        "ID", "Клиент", "Телефон", "E-mail", "Продукт", "Сумма", "Срок",
+        "Статус", "Комментарий", "Создана",
+    ])
+    for row in rows:
+        writer.writerow([
+            row["id"],
+            row["client_name"],
+            row["phone"],
+            row["email"],
+            row["product_title"],
+            row["amount"],
+            row["term"],
+            STATUS_TITLES.get(row["status"], row["status"]),
+            row["comment"],
+            row["created_at"],
+        ])
+    return Response(
+        "\ufeff" + buffer.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="applications.csv"'},
     )
 
 
